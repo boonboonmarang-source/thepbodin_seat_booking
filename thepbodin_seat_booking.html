@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจองที่นั่ง | โรงเรียนเทพบดินทร์วิทยา</title>
+<style>
+:root{--navy:#123b70;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:Tahoma,"Noto Sans Thai",sans-serif}
+header{background:linear-gradient(120deg,#102f59,#1d5ca5);color:#fff;padding:24px max(20px,calc((100% - 1100px)/2));}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px;font-weight:bold}
+.brand small{display:block;color:#dbeafe;margin-top:4px}.hero{margin-top:25px}.hero h1{margin:0 0 7px;font-size:clamp(24px,4vw,34px)}.hero p{margin:0;color:#dbeafe}
+main{max-width:1100px;margin:24px auto;padding:0 18px 40px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;color:var(--navy);padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.layout{display:grid;grid-template-columns: minmax(0,1.5fr) minmax(270px,.8fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 18px #0f172a08}.panel h2{font-size:19px;margin:0 0 16px;color:var(--navy)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}.field select,.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.front{background:#eaf2ff;color:#1e40af;text-align:center;padding:12px;border-radius:10px;font-weight:bold;margin:12px 0 18px}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.seat{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:12px;padding:12px 5px;cursor:pointer;min-height:76px;font-weight:bold}.seat span{display:block;font-size:12px;font-weight:normal;margin-top:5px}.seat.selected{background:#2563eb;border-color:#2563eb;color:white}.seat.booked{background:#fee2e2;border-color:#fecaca;color:#991b1b;cursor:not-allowed}.seat:disabled{opacity:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:15px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.summary{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.summary p{margin:7px 0;font-size:14px}.primary,.secondary{width:100%;border:0;border-radius:11px;padding:13px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:var(--blue);color:white}.primary:disabled{background:#94a3b8;cursor:not-allowed}.secondary{background:#fff;border:1px solid var(--line);color:var(--navy);margin-top:9px}.notice{font-size:12px;line-height:1.6;color:var(--muted);margin-top:14px}.history{margin-top:18px}.booking{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.booking:last-child{border:0}.cancel{float:right;border:0;background:#fee2e2;color:#991b1b;padding:6px 9px;border-radius:8px;cursor:pointer}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.panel{padding:16px}}
+@media(max-width:390px){.seats{gap:7px}.seat{min-height:66px;font-size:13px}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">ท</div><div><strong>THEPBODIN SCHOOL</strong><small>โรงเรียนเทพบดินทร์วิทยา จังหวัดเชียงใหม่</small></div></div>
+  <div class="hero"><h1>ระบบจองที่นั่งออนไลน์</h1><p>เลือกห้อง เลือกที่นั่ง และตรวจสอบรายการจองของคุณ</p></div>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-room="class">▦ ห้องเรียน</button>
+    <button class="tab" data-room="computer">▣ ห้องคอมพิวเตอร์</button>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      <h2 id="roomTitle">เลือกที่นั่งห้องเรียน</h2>
+      <div class="controls">
+        <div class="field"><label for="roomNo">ห้อง</label><select id="roomNo"><option value="ม.6/1">ม.6/1</option><option value="ม.6/2">ม.6/2</option><option value="ม.6/3">ม.6/3</option></select></div>
+        <div class="field"><label for="date">วันที่จอง</label><input type="date" id="date"></div>
+        <div class="field"><label for="period">ช่วงเวลา</label><select id="period"><option>คาบ 1 (08:30–09:20)</option><option>คาบ 2 (09:20–10:10)</option><option>คาบ 3 (10:10–11:00)</option><option>คาบ 4 (11:00–11:50)</option><option>คาบ 5 (12:50–13:40)</option><option>คาบ 6 (13:40–14:30)</option><option>คาบ 7 (14:30–15:20)</option></select></div>
+        <div class="field"><label for="student">ชื่อ-นามสกุล</label><input id="student" type="text" placeholder="กรอกชื่อผู้จอง" maxlength="60"></div>
+      </div>
+      <div class="front" id="frontLabel">ด้านหน้าห้อง / กระดาน</div>
+      <div class="seats" id="seats" aria-label="ผังที่นั่ง"></div>
+      <div class="legend"><span><i class="dot" style="background:#86efac"></i>ว่าง</span><span><i class="dot" style="background:#2563eb"></i>ที่นั่งที่เลือก</span><span><i class="dot" style="background:#fecaca"></i>มีผู้จองแล้ว</span></div>
+    </section>
+    <aside>
+      <section class="panel">
+        <h2>สรุปการจอง</h2>
+        <div class="summary" aria-live="polite">
+          <p><b>ประเภท:</b> <span id="sumType">ห้องเรียน</span></p>
+          <p><b>ห้อง:</b> <span id="sumRoom">ม.6/1</span></p>
+          <p><b>วันที่:</b> <span id="sumDate">ยังไม่ได้เลือก</span></p>
+          <p><b>เวลา:</b> <span id="sumPeriod">คาบ 1 (08:30–09:20)</span></p>
+          <p><b>ที่นั่ง:</b> <span id="sumSeat">ยังไม่ได้เลือก</span></p>
+          <p><b>ผู้จอง:</b> <span id="sumStudent">ยังไม่ได้กรอก</span></p>
+        </div>
+        <button class="primary" id="bookBtn" disabled>ยืนยันการจอง</button>
+        <button class="secondary" id="clearBtn">ล้างการเลือก</button>
+        <p class="notice">หมายเหตุ: เว็บไซต์ตัวอย่างนี้บันทึกข้อมูลไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ยังไม่ใช่ระบบกลางของโรงเรียน และผู้ใช้อุปกรณ์เดียวกันอาจเห็นข้อมูลการจองได้</p>
+      </section>
+      <section class="panel history">
+        <h2>รายการจองในอุปกรณ์นี้</h2>
+        <div id="historyList"><p class="notice">ยังไม่มีรายการจอง</p></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>ระบบต้นแบบสำหรับโรงเรียนเทพบดินทร์วิทยา จังหวัดเชียงใหม่</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date(); const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('date').min=localDate; $('date').value=localDate;
+let roomType='class', selectedSeat=null;
+const storageKey='thepbodin-seat-bookings-v1';
+const readBookings=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{return []}};
+const saveBookings=data=>localStorage.setItem(storageKey,JSON.stringify(data));
+function roomName(){return $('roomNo').value}
+function roomLabel(){return roomType==='class'?'ห้องเรียน':'ห้องคอมพิวเตอร์'}
+function seatsForRoom(){return Array.from({length:roomType==='class'?24:20},(_,i)=>roomType==='class'?'โต๊ะ '+(i+1):'PC-'+String(i+1).padStart(2,'0'))}
+function currentKey(){return [roomType,roomName(),$('date').value,$('period').value].join('|')}
+function renderSeats(){
+ const booked=readBookings().filter(b=>b.key===currentKey());
+ $('seats').innerHTML='';
+ seatsForRoom().forEach(name=>{
+  const isBooked=booked.some(b=>b.seat===name);
+  const btn=document.createElement('button');btn.className='seat'+(isBooked?' booked':'')+(selectedSeat===name?' selected':'');btn.disabled=isBooked;
+  btn.innerHTML=(roomType==='class'?'▤':'▣')+'<span>'+name+'</span><span>'+(isBooked?'จองแล้ว':selectedSeat===name?'เลือกแล้ว':'ว่าง')+'</span>';
+  btn.addEventListener('click',()=>{selectedSeat=name;renderSeats();renderSummary()});
+  $('seats').appendChild(btn);
+ });
+ renderSummary();
+}
+function renderSummary(){
+ $('roomTitle').textContent='เลือกที่นั่ง'+roomLabel();
+ $('sumType').textContent=roomLabel();$('sumRoom').textContent=roomName();
+ $('sumDate').textContent=$('date').value||'ยังไม่ได้เลือก';$('sumPeriod').textContent=$('period').value;
+ $('sumSeat').textContent=selectedSeat||'ยังไม่ได้เลือก';$('sumStudent').textContent=$('student').value.trim()||'ยังไม่ได้กรอก';
+ $('bookBtn').disabled=!(selectedSeat&&$('date').value&&$('student').value.trim());
+}
+function renderHistory(){
+ const list=readBookings().slice().reverse();$('historyList').innerHTML='';
+ if(!list.length){$('historyList').innerHTML='<p class="notice">ยังไม่มีรายการจอง</p>';return}
+ list.forEach(b=>{
+  const div=document.createElement('div');div.className='booking';
+  const text=document.createElement('span');text.textContent=`${b.type} · ${b.room} · ${b.seat} · ${b.date}`;
+  const sub=document.createElement('div');sub.className='notice';sub.textContent=`${b.period} | ${b.student}`;
+  const cancel=document.createElement('button');cancel.className='cancel';cancel.textContent='ยกเลิก';
+  cancel.addEventListener('click',()=>{if(confirm('ต้องการยกเลิกรายการจองนี้หรือไม่?')){saveBookings(readBookings().filter(x=>x.id!==b.id));if(selectedSeat===b.seat&&b.key===currentKey())selectedSeat=null;renderSeats();renderHistory()}});
+  div.append(cancel,text,sub);$('historyList').appendChild(div);
+ });
+}
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+ roomType=tab.dataset.room;selectedSeat=null;
+ $('roomNo').innerHTML=roomType==='class'?'<option>ม.6/1</option><option>ม.6/2</option><option>ม.6/3</option>':'<option>ห้องคอม 1</option><option>ห้องคอม 2</option>';
+ $('frontLabel').textContent=roomType==='class'?'ด้านหน้าห้อง / กระดาน':'โต๊ะครู / จอแสดงผล';
+ renderSeats();
+}));
+['roomNo','date','period'].forEach(id=>$(id).addEventListener('change',()=>{selectedSeat=null;renderSeats()}));
+$('student').addEventListener('input',renderSummary);
+$('clearBtn').addEventListener('click',()=>{selectedSeat=null;renderSeats()});
+$('bookBtn').addEventListener('click',()=>{
+ const student=$('student').value.trim();if(!student||!selectedSeat)return;
+ const bookings=readBookings();
+ if(bookings.some(b=>b.key===currentKey()&&b.seat===selectedSeat)){alert('ที่นั่งนี้มีผู้จองแล้ว กรุณาเลือกที่นั่งอื่น');selectedSeat=null;renderSeats();return}
+ bookings.push({id:Date.now().toString(),key:currentKey(),type:roomLabel(),room:roomName(),date:$('date').value,period:$('period').value,seat:selectedSeat,student});
+ saveBookings(bookings);alert('บันทึกการจองในอุปกรณ์นี้เรียบร้อยแล้ว');selectedSeat=null;renderSeats();renderHistory();
+});
+renderSeats();renderHistory();
+</script>
+</body>
+</html>
